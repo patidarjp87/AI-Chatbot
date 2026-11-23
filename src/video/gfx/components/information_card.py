@@ -55,7 +55,7 @@ class InformationCard(Component):
         gap = round(pad * 0.4)
         tone = th.tone_color(clean["tone"])
         pieces: list[tuple] = []   # (order, picture, dx, dy, x_in_card, y_in_card)
-        y = 0
+        y = pad
 
         def add_block(order, text, font, size, color, spacing):
             nonlocal y
@@ -76,7 +76,7 @@ class InformationCard(Component):
                   th.size(value_key, scale), th.color("text"), _HEADING_SPACING)
         add_block(2, clean["text"], th.font("body", "body", scale),
                   th.size("body", scale), th.color("text_secondary"), _BODY_SPACING)
-        return pieces, y + 2 * pad
+        return pieces, y + pad
 
     def _build(self) -> None:
         th = self.theme

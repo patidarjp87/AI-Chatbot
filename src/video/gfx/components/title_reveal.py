@@ -12,7 +12,7 @@ from PIL import Image
 
 from src.utils.drawing import font_ascent, text_layer
 from src.utils.logger import get_logger
-from src.video.gfx.components.base import (Component, as_word_list, choice, clean_text,
+from src.video.gfx.components.base import (Component, as_word_list, choice, clean_text,wrap_balanced,
                                            normalize_word, wrap_words)
 from src.video.gfx.easing import ease, progress
 from src.video.gfx.layers import composite, rounded_rect_sprite
@@ -62,7 +62,7 @@ class TitleReveal(Component):
         # Find the biggest text size where everything fits inside the box
         for scale in _FIT_SCALES:
             font = th.font("heading", "heading", scale)
-            lines = wrap_words(words, font, self.w)
+            lines = wrap_balanced(words, font, self.w)
             size = th.size("heading", scale)
             line_h = round(size * _LINE_SPACING)
             kicker_h = round(th.size("small", scale) * 1.9) if clean["kicker"] else 0

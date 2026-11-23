@@ -22,22 +22,30 @@ from src.video.gfx.layers import GridBackground  # noqa: E402
 from src.video.gfx.theme import Theme  # noqa: E402
 
 SAMPLES = {
-    "title": ("title_reveal", {
-        "kicker": "डिजिटल समझ", "title": "UPI पेमेंट कैसे काम करता है?", "highlight": ["UPI"]}),
-    "card_info": ("information_card", {
-        "tone": "cyan", "title": "UPI क्या है?", "value": "तुरंत पेमेंट",
-        "text": "मोबाइल ऐप से एक बैंक खाते से दूसरे बैंक खाते में पैसे भेजने का तरीका।"}),
-    "card_danger": ("information_card", {
-        "tone": "danger", "title": "सावधान", "value": "अनजान लिंक? रुकें!",
-        "text": "किसी अनजान व्यक्ति के कहने पर अपना यूपीआई पिन न डालें।"}),
-    "card_long_text": ("information_card", {
-        "tone": "warning", "title": "लंबा टेक्स्ट टेस्ट",
-        "value": "यह एक काफी लंबा वाक्य है जो कार्ड में फिट होना चाहिए",
-        "text": "यह जांचने के लिए है कि बहुत लंबा विवरण भी कार्ड के अंदर बिना कटे और बिना एक-दूसरे पर चढ़े दिखता है या नहीं। "
-                "अगर जरूरत हो तो अक्षर अपने आप थोड़े छोटे हो जाने चाहिए।"}),
+        "statistic": ("statistic", {
+        "tone": "danger", "label": "नमूना संख्या", "value": 4500, "prefix": "₹",
+        "caption": "यह सिर्फ डिज़ाइन टेस्ट का नंबर है।"}),
+    "progress_bars": ("progress_bar", {
+        "title": "नमूना बार", "bars": [
+            {"label": "बार ए", "value": 80, "tone": "success"},
+            {"label": "बार बी", "value": 35, "tone": "danger"}]}),
+    "gauge": ("gauge", {
+        "title": "नमूना गेज", "value": 72, "label": "उच्च स्तर",
+        "caption": "यह केवल डिज़ाइन टेस्ट है।", "tone": "warning"}),
+    "comparison": ("comparison", {
+        "focus": 2, "items": [
+            {"label": "असुरक्षित", "text": "अनजान लिंक पर क्लिक करना", "icon": "cross", "tone": "danger"},
+            {"label": "सुरक्षित", "text": "आधिकारिक ऐप से खुद जांचना", "icon": "check", "tone": "success"}]}),
+    "warning": ("warning", {
+        "severity": "danger", "title": "यह कभी न करें",
+        "text": "अनजान व्यक्ति के कहने पर ये काम न करें:",
+        "items": ["यूपीआई पिन डालना", "ओटीपी बताना", "लिंक खोलना"]}),
+    "checklist": ("checklist", {
+        "title": "3 सुरक्षा टिप्स",
+        "items": ["अनजान लिंक न खोलें", "पिन किसी को न बताएं", "संदेह हो तो कॉल काट दें"]}),
 }
-TIMES = [0.0, 0.2, 0.4, 0.7, 1.2, 3.0]
-DURATION = 4.0
+TIMES = [0.0, 0.3, 0.7, 1.2, 2.0, 3.5]
+DURATION = 4.5
 THUMB_WIDTH = 270
 
 

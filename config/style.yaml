@@ -67,7 +67,7 @@ theme:
     heading: assets/fonts/Hind-Bold.ttf
     body: assets/fonts/Hind-Medium.ttf
   type:                 # text sizes in pixels at 1080 px width; scaled for other sizes
-    heading: 96
+    heading: 112
     subheading: 72
     title: 52
     body: 46
@@ -91,6 +91,10 @@ theme:
     stagger_seconds: 0.18
     slide_pixels: 140
     ease: out_cubic     # linear | in_cubic | out_quad | out_cubic | in_out_cubic | in_out_sine | out_back
+    count_seconds: 1.4  # how long numbers take to count up
+    bar_seconds: 1.2    # progress bars filling
+    gauge_seconds: 1.5  # gauge needle moving
+    pulse_seconds: 1.6  # one emphasis pulse
   supersample: 2        # 2 = smooth edges (cached once); 1 = faster, rougher edges
   safe_area:            # fractions of the frame kept clear of YouTube's buttons and title (approximate)
     shorts: { left: 0.06, top: 0.08, right: 0.12, bottom: 0.20 }

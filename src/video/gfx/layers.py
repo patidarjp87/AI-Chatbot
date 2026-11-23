@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from PIL import Image, ImageDraw, ImageFilter
 
+from src.utils.drawing import blend
 from src.video.gfx.theme import Theme
 
 
@@ -48,15 +49,49 @@ def rounded_card(theme: Theme, width: int, height: int, fill, border, accent=Non
     return layer.resize(size, Image.Resampling.LANCZOS), margin
 
 
+def tone_card(theme: Theme, width: int, height: int, tone) -> tuple[Image.Image, int]:
+    """A card with a strip and border in a tone colour (cyan, danger...). Returns (sprite, margin)."""
+    border = blend(theme.color("card_border"), tone, 0.55)
+    return rounded_card(theme, width, height, theme.color("card"), border, accent=tone)
+
+
+def glow_sprite(theme: Theme, width: int, height: int, color) -> tuple[Image.Image, int]:
+    """A soft coloured glow shaped like a card, used to emphasise it. Returns (sprite, margin)."""
+    blur = max(4, theme.shadow_blur)
+    margin = blur * 2
+    size = (width + 2 * margin, height + 2 * margin)
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [margin, margin, margin + width - 1, margin + height - 1], radius=theme.radius, fill=255
+    )
+    mask = mask.filter(ImageFilter.GaussianBlur(blur))
+    layer = Image.new("RGBA", size, (*color, 0))
+    layer.paste((*color, 255), (0, 0, size[0], size[1]), mask)
+    return layer, margin
+
+
 def rounded_rect_sprite(theme: Theme, width: int, height: int, radius: int, color) -> Image.Image:
-    """A solid rounded bar (used for underlines and progress bars) with smooth edges."""
+    """A solid rounded bar (underlines, progress bars) with smooth edges."""
     ss = theme.supersample
     width, height = max(1, int(width)), max(1, int(height))
+    radius = max(0, min(int(radius), width // 2, height // 2))
     big = Image.new("RGBA", (width * ss, height * ss), (0, 0, 0, 0))
     ImageDraw.Draw(big).rounded_rectangle(
-        [0, 0, width * ss - 1, height * ss - 1], radius=max(0, radius) * ss, fill=(*color, 255)
+        [0, 0, width * ss - 1, height * ss - 1], radius=radius * ss, fill=(*color, 255)
     )
     return big.resize((width, height), Image.Resampling.LANCZOS)
+
+
+def circle_sprite(theme: Theme, diameter: int, fill, ring=None, ring_width: int = 3) -> Image.Image:
+    """A filled circle, optionally with a ring, with smooth edges."""
+    ss = theme.supersample
+    d = max(2, int(diameter))
+    big = Image.new("RGBA", (d * ss, d * ss), (0, 0, 0, 0))
+    options = {"fill": (*fill, 255)}
+    if ring is not None:
+        options.update(outline=(*ring, 255), width=ring_width * ss)
+    ImageDraw.Draw(big).ellipse([0, 0, d * ss - 1, d * ss - 1], **options)
+    return big.resize((d, d), Image.Resampling.LANCZOS)
 
 
 def composite(frame: Image.Image, sprite: Image.Image, x: float, y: float,
