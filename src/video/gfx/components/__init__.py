@@ -9,11 +9,14 @@ from src.video.gfx.components.progress_bar import ProgressBars
 from src.video.gfx.components.statistic import Statistic
 from src.video.gfx.components.title_reveal import TitleReveal
 from src.video.gfx.components.warning import WarningCard
+from src.video.gfx.components.flow_diagram import FlowDiagram
+from src.video.gfx.components.process_diagram import ProcessDiagram
+from src.video.gfx.components.timeline import Timeline
 
 COMPONENTS = {
     component.visual_type: component
-    for component in (TitleReveal, InformationCard, Statistic, ProgressBars, Gauge, Comparison, WarningCard, Checklist)
-}
+    for component in (TitleReveal, InformationCard, Statistic, ProgressBars, Gauge, Comparison, WarningCard,
+                      Checklist, FlowDiagram, ProcessDiagram, Timeline)}
 
 
 def get_component(visual_type: str) -> type[Component]:

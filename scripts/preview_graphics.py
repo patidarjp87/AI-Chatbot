@@ -22,30 +22,27 @@ from src.video.gfx.layers import GridBackground  # noqa: E402
 from src.video.gfx.theme import Theme  # noqa: E402
 
 SAMPLES = {
-        "statistic": ("statistic", {
-        "tone": "danger", "label": "नमूना संख्या", "value": 4500, "prefix": "₹",
-        "caption": "यह सिर्फ डिज़ाइन टेस्ट का नंबर है।"}),
-    "progress_bars": ("progress_bar", {
-        "title": "नमूना बार", "bars": [
-            {"label": "बार ए", "value": 80, "tone": "success"},
-            {"label": "बार बी", "value": 35, "tone": "danger"}]}),
-    "gauge": ("gauge", {
-        "title": "नमूना गेज", "value": 72, "label": "उच्च स्तर",
-        "caption": "यह केवल डिज़ाइन टेस्ट है।", "tone": "warning"}),
-    "comparison": ("comparison", {
-        "focus": 2, "items": [
-            {"label": "असुरक्षित", "text": "अनजान लिंक पर क्लिक करना", "icon": "cross", "tone": "danger"},
-            {"label": "सुरक्षित", "text": "आधिकारिक ऐप से खुद जांचना", "icon": "check", "tone": "success"}]}),
-    "warning": ("warning", {
-        "severity": "danger", "title": "यह कभी न करें",
-        "text": "अनजान व्यक्ति के कहने पर ये काम न करें:",
-        "items": ["यूपीआई पिन डालना", "ओटीपी बताना", "लिंक खोलना"]}),
-    "checklist": ("checklist", {
-        "title": "3 सुरक्षा टिप्स",
-        "items": ["अनजान लिंक न खोलें", "पिन किसी को न बताएं", "संदेह हो तो कॉल काट दें"]}),
+            "flow": ("flow_diagram", {
+        "title": "नमूना प्रवाह", "highlight": 3, "nodes": [
+            {"label": "अनजान व्यक्ति", "text": "नकली अनुरोध भेजता है", "icon": "person", "tone": "danger"},
+            {"label": "भुगतान अनुरोध", "text": "आपके फोन पर आता है", "icon": "message", "tone": "warning"},
+            {"label": "आप", "text": "पिन डालने से पहले रुकें", "icon": "phone", "tone": "cyan"},
+            {"label": "पैसे जाते हैं", "text": "भुगतान पूरा हो जाता है", "icon": "rupee", "tone": "danger"}]}),
+    "process": ("process_diagram", {
+        "title": "नमूना प्रक्रिया", "nodes": [
+            {"label": "आपका फोन", "icon": "phone", "caption": "आप ऐप में रकम और यूपीआई आईडी डालते हैं।"},
+            {"label": "यूपीआई सिस्टम", "icon": "link", "caption": "अनुरोध सिस्टम के जरिए आगे जाता है।"},
+            {"label": "आपका बैंक", "icon": "bank", "caption": "पिन से मंजूरी के बाद बैंक रकम की जांच करता है।"},
+            {"label": "सामने वाले का बैंक", "icon": "bank", "tone": "teal", "caption": "रकम सामने वाले के खाते तक पहुंचती है।"}]}),
+    "timeline": ("timeline", {
+        "title": "नमूना समयरेखा", "highlight": 2, "items": [
+            {"label": "रुकें", "text": "जल्दबाजी में कुछ न करें।"},
+            {"label": "जांचें", "text": "आधिकारिक ऐप खोलकर खुद देखें।", "tone": "teal"},
+            {"label": "पिन छिपाएं", "text": "पिन किसी को न बताएं।", "tone": "warning"},
+            {"label": "रिपोर्ट करें", "text": "संदेह हो तो आधिकारिक माध्यम चुनें।", "tone": "success"}]}),
 }
-TIMES = [0.0, 0.3, 0.7, 1.2, 2.0, 3.5]
-DURATION = 4.5
+TIMES = [0.0, 0.6, 1.4, 2.4, 3.4, 5.0]
+DURATION = 6.0
 THUMB_WIDTH = 270
 
 

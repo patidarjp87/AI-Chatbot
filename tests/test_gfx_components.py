@@ -23,6 +23,18 @@ SPECS = {
     "warning": {"severity": "danger", "title": "यह कभी न करें", "text": "ये काम न करें:",
                 "items": ["यूपीआई पिन डालना", "ओटीपी बताना"]},
     "checklist": {"title": "3 सुरक्षा टिप्स", "items": ["अनजान लिंक न खोलें", "पिन किसी को न बताएं", "कॉल काट दें"]},
+        "flow_diagram": {"title": "नमूना प्रवाह", "highlight": 3, "nodes": [
+        {"label": "अनजान व्यक्ति", "text": "नकली अनुरोध भेजता है", "icon": "person", "tone": "danger"},
+        {"label": "भुगतान अनुरोध", "text": "आपके फोन पर आता है", "icon": "message", "tone": "warning"},
+        {"label": "आप", "text": "पिन डालते हैं", "icon": "phone", "tone": "cyan"}]},
+    "process_diagram": {"title": "नमूना प्रक्रिया", "nodes": [
+        {"label": "आपका फोन", "icon": "phone", "caption": "आप ऐप में विवरण डालते हैं।"},
+        {"label": "यूपीआई", "icon": "link", "caption": "अनुरोध सिस्टम तक जाता है।"},
+        {"label": "बैंक", "icon": "bank", "caption": "बैंक रकम की जांच करता है।", "tone": "teal"}]},
+    "timeline": {"title": "नमूना समयरेखा", "items": [
+        {"label": "रुकें", "text": "जल्दबाजी न करें"},
+        {"label": "जांचें", "text": "आधिकारिक ऐप खोलें"},
+        {"label": "रिपोर्ट करें", "text": "आधिकारिक माध्यम चुनें", "tone": "success"}]},
 }
 FINAL_T, DURATION = 3.5, 4.5
 
