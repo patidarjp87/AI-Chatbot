@@ -82,6 +82,9 @@ class Theme:
         self.bar_seconds = _number(cfg, "theme.motion.bar_seconds", 1.2, 0.2, 8)
         self.gauge_seconds = _number(cfg, "theme.motion.gauge_seconds", 1.5, 0.2, 8)
         self.pulse_seconds = _number(cfg, "theme.motion.pulse_seconds", 1.6, 0.4, 6)
+        self.phone_aspect = _number(cfg, "theme.phone.aspect", 0.5, 0.35, 0.8)
+        self.phone_bezel = max(4, self.px(_number(cfg, "theme.phone.bezel", 16, 4, 60)))
+        self.phone_max_width = _number(cfg, "theme.phone.max_width_fraction", 0.8, 0.3, 1.0)
         self.ease_name = str(cfg.style_value("theme.motion.ease", "out_cubic"))
         if self.ease_name not in EASINGS:
             raise ConfigError(f"style.yaml theme.motion.ease must be one of: {', '.join(EASINGS)}")

@@ -95,6 +95,10 @@ theme:
     bar_seconds: 1.2    # progress bars filling
     gauge_seconds: 1.5  # gauge needle moving
     pulse_seconds: 1.6  # one emphasis pulse
+  phone:
+    aspect: 0.5              # phone width divided by height
+    bezel: 16                # frame thickness in pixels (at 1080 wide)
+    max_width_fraction: 0.8  # the phone is never wider than this part of its box
   supersample: 2        # 2 = smooth edges (cached once); 1 = faster, rougher edges
   safe_area:            # fractions of the frame kept clear of YouTube's buttons and title (approximate)
     shorts: { left: 0.06, top: 0.08, right: 0.12, bottom: 0.20 }

@@ -40,9 +40,25 @@ SAMPLES = {
             {"label": "जांचें", "text": "आधिकारिक ऐप खोलकर खुद देखें।", "tone": "teal"},
             {"label": "पिन छिपाएं", "text": "पिन किसी को न बताएं।", "tone": "warning"},
             {"label": "रिपोर्ट करें", "text": "संदेह हो तो आधिकारिक माध्यम चुनें।", "tone": "success"}]}),
+    "phone_request": ("phone_mockup", {
+        "screen": "payment_request", "title": "नमूना भुगतान अनुरोध", "sender": "नमूना संपर्क",
+        "sender_note": "डिज़ाइन टेस्ट", "amount": 1000, "note": "यह केवल एक टेस्ट है", "highlight": "pay",
+        "callout": {"text": "यह केवल डिज़ाइन टेस्ट की स्क्रीन है।", "tone": "danger"}}),
+    "phone_pin": ("phone_mockup", {
+        "screen": "pin_entry", "prompt": "नमूना स्क्रीन: पिन डालें", "digits": 4, "highlight": "dots",
+        "callout": {"text": "यह केवल डिज़ाइन टेस्ट है।", "tone": "warning"}}),
+    "phone_message": ("phone_mockup", {
+        "screen": "message", "contact": "नमूना संपर्क", "subtitle": "आज",
+        "messages": ["यह पहला नमूना संदेश है।", "यह दूसरा नमूना संदेश है।"],
+        "link": "link.example/xyz", "highlight": "link",
+        "callout": {"text": "यह केवल डिज़ाइन टेस्ट है।", "tone": "danger"}}),
+    "phone_result": ("phone_mockup", {
+        "screen": "result", "amount": 1000, "caption": "यह केवल डिज़ाइन टेस्ट है।",
+        "detail_label": "प्राप्तकर्ता", "detail_value": "नमूना संपर्क", "tone": "danger", "icon": "warning",
+        "callout": {"text": "डिज़ाइन टेस्ट का नतीजा।", "tone": "warning"}}),
 }
-TIMES = [0.0, 0.6, 1.4, 2.4, 3.4, 5.0]
-DURATION = 6.0
+TIMES = [0.0, 0.8, 1.8, 3.0, 4.2, 6.0]
+DURATION = 7.0
 THUMB_WIDTH = 270
 
 

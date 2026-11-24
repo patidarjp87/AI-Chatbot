@@ -35,6 +35,8 @@ SPECS = {
         {"label": "रुकें", "text": "जल्दबाजी न करें"},
         {"label": "जांचें", "text": "आधिकारिक ऐप खोलें"},
         {"label": "रिपोर्ट करें", "text": "आधिकारिक माध्यम चुनें", "tone": "success"}]},
+    "phone_mockup": {"screen": "payment_request", "sender": "नमूना संपर्क", "amount": 1000, "highlight": "pay",
+        "callout": {"text": "सिर्फ डिज़ाइन टेस्ट।", "tone": "danger"}},
 }
 FINAL_T, DURATION = 3.5, 4.5
 

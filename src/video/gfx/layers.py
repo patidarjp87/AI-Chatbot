@@ -11,6 +11,10 @@ from src.utils.drawing import blend
 from src.video.gfx.theme import Theme
 
 
+def card_shadow_margin(theme: Theme) -> int:
+    return int(theme.shadow_blur * 1.6 + theme.shadow_offset) + 2
+
+
 def rounded_card(theme: Theme, width: int, height: int, fill, border, accent=None) -> tuple[Image.Image, int]:
     """A rounded card with a soft shadow. Returns (sprite, margin).
 
@@ -19,7 +23,7 @@ def rounded_card(theme: Theme, width: int, height: int, fill, border, accent=Non
     """
     ss = theme.supersample
     radius = theme.radius
-    margin = int(theme.shadow_blur * 1.6 + theme.shadow_offset) + 2
+    margin = card_shadow_margin(theme)
     full = ((width + 2 * margin) * ss, (height + 2 * margin) * ss)
     left, top = margin * ss, margin * ss
     right, bottom = (margin + width) * ss - 1, (margin + height) * ss - 1
