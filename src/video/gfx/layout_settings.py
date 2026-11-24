@@ -30,6 +30,7 @@ class LayoutSettings:
     transition_seconds: float
     scene_lead: float         # visuals start this long before their narration
     anticipation: float       # cued items appear this long before their word
+    drift_zoom: float         # how much each scene slowly pushes in (0 = off)
 
     @classmethod
     def from_config(cls, cfg: Config, theme) -> "LayoutSettings":
@@ -44,7 +45,8 @@ class LayoutSettings:
             brand_text=str(cfg.style_value("theme.layout.brand_text", "") or ""),
             brand_opacity=_number(cfg, "theme.layout.brand_opacity", 0.55, 0.0, 1.0),
             transition=transition,
-            transition_seconds=_number(cfg, "theme.motion.transition_seconds", 0.35, 0.05, 1.5),
+            transition_seconds=_number(cfg, "theme.motion.transition_seconds", 0.35, 0.05, 1.5) / theme.pace,
             scene_lead=_number(cfg, "theme.motion.scene_lead", 0.25, 0.0, 1.0),
             anticipation=_number(cfg, "theme.motion.cue_anticipation", 0.1, 0.0, 0.6),
+            drift_zoom=_number(cfg, "theme.motion.drift_zoom", 0.03, 0.0, 0.12),
         )

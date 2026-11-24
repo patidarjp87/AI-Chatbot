@@ -28,6 +28,7 @@ from src.video.gfx.scenes import TIMED_TYPES, fallback_visual
 from src.video.gfx.theme import Theme
 from src.video.gfx.timing import plan_scenes, resolve_cue_times
 from src.video.gfx.transitions import TRANSITIONS, blend_transition
+from src.video.gfx.transitions import TRANSITIONS, blend_transition, zoom_frame
 
 log = get_logger(__name__)
 
@@ -148,10 +149,14 @@ class Layout:
         return component
 
     def _scene_frame(self, index: int, t: float) -> Image.Image:
-        """Background plus the scene's graphic at time t."""
+        """Background plus the scene's graphic at time t, with a slow push-in."""
         frame = self.background.frame(t)
         duration = max(0.5, self.vend[index] - self.vstart[index])
-        self._component(index).draw(frame, t - self.vstart[index], duration)
+        local = t - self.vstart[index]
+        self._component(index).draw(frame, local, duration)
+        amount = self.settings.drift_zoom
+        if amount > 0:   # a slow push-in keeps the picture alive even when nothing else is moving
+            frame = zoom_frame(frame, 1.0 + amount * min(1.0, max(0.0, local / duration)))
         return frame
 
     # ---------- one frame ----------

@@ -74,7 +74,7 @@ voice:
   provider: edge            # edge | elevenlabs | recorded
   edge:
     voice_name: hi-IN-MadhurNeural   # alternative: hi-IN-SwaraNeural
-    rate: "+0%"
+    rate: "+12%"
     pitch: "+0Hz"
   elevenlabs:               # later phase
     api_key_env: ELEVENLABS_API_KEY

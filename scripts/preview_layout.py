@@ -47,6 +47,18 @@ def make_sheet(frames, columns: int) -> Image.Image:
     return sheet
 
 
+# Measured on a real run: 129 Hindi words took 60.2 s with hi-IN-MadhurNeural at normal speed
+SECONDS_PER_WORD = 0.467
+
+
+def voice_speed(cfg) -> float:
+    """The voice speed from settings (voice.edge.rate, for example '+12%' gives 1.12)."""
+    text = str(cfg.setting("voice.edge.rate", "+0%")).strip().rstrip("%")
+    try:
+        return max(0.5, 1 + float(text) / 100)
+    except ValueError:
+        return 1.0
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Preview the motion_explainer layout.")
     parser.add_argument("file", nargs="?", default="config/samples/upi_explainer.yaml")
@@ -58,7 +70,7 @@ def main() -> int:
         setup_logging("INFO")
         path = resolve(args.file)
         script = parse_scene_file(yaml.safe_load(path.read_text(encoding="utf-8")), cfg, path.name)
-        voice = estimated_voice(script)
+        voice = estimated_voice(script, seconds_per_word=SECONDS_PER_WORD / voice_speed(cfg))
         layout = Layout(cfg, script, voice, [])
     except (ConfigError, OSError, yaml.YAMLError) as exc:
         print(f"Problem: {exc}")

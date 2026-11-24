@@ -18,12 +18,19 @@ from src.video.gfx.components import COMPONENTS
 from src.video.gfx.timing import estimated_voice, plan_scenes, resolve_cue_times
 from src.video.gfx.transitions import TRANSITIONS, blend_transition
 from src.video.layouts.motion_explainer import Layout
+from src.video.gfx.theme import Theme
+from src.video.gfx.transitions import zoom_frame
 
 SAMPLE = "config/samples/upi_explainer.yaml"
 
+def _cfg():
+    """The config with the slow push-in switched off, so tests can compare against the plain background."""
+    cfg = load_config()
+    cfg.style.setdefault("theme", {}).setdefault("motion", {})["drift_zoom"] = 0.0
+    return cfg
 
 def _sample():
-    cfg = load_config()
+    cfg = _cfg()
     data = yaml.safe_load(resolve(SAMPLE).read_text(encoding="utf-8"))
     script = parse_scene_file(data, cfg, "sample")
     return cfg, script, estimated_voice(script)
@@ -155,7 +162,7 @@ def test_frames_are_the_same_in_any_order():
 
 
 def test_a_broken_scene_falls_back_to_a_card():
-    cfg = load_config()
+    cfg = _cfg()
     broken = Scene(text="यह एक टेस्ट है।", visual_type="checklist", visual={"items": ["केवल एक"]})
     script = VideoScript(title="t", description="", hashtags=[], scenes=[broken], layout="motion_explainer")
     layout = Layout(cfg, script, estimated_voice(script), [])
@@ -189,3 +196,28 @@ def test_short_video_has_the_right_size_and_length(tmp_path):
     hours, minutes, seconds = re.search(r"Duration: (\d+):(\d+):([\d.]+)", info).groups()
     length = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
     assert abs(length - (voice.duration_seconds + 0.4)) < 0.25
+
+def test_pace_makes_every_animation_proportionally_faster():
+    cfg = load_config()
+    motion = cfg.style.setdefault("theme", {}).setdefault("motion", {})
+    motion["pace"] = 1.0
+    normal = Theme.from_config(cfg)
+    motion["pace"] = 2.0
+    fast = Theme.from_config(cfg)
+    for name in ("fade", "reveal", "stagger", "count_seconds", "bar_seconds", "gauge_seconds", "pulse_seconds"):
+        assert getattr(fast, name) == pytest.approx(getattr(normal, name) / 2)
+
+
+def test_pace_outside_the_allowed_range_is_rejected():
+    cfg = load_config()
+    cfg.style.setdefault("theme", {}).setdefault("motion", {})["pace"] = 9
+    with pytest.raises(ConfigError):
+        Theme.from_config(cfg)
+
+
+def test_slow_push_in_changes_the_picture_and_keeps_the_size():
+    image = Image.effect_noise((200, 300), 40).convert("RGB")
+    assert zoom_frame(image, 1.0) is image
+    zoomed = zoom_frame(image, 1.05)
+    assert zoomed.size == image.size
+    assert ImageChops.difference(image, zoomed).getbbox() is not None

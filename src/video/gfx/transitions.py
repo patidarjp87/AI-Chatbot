@@ -45,3 +45,8 @@ def blend_transition(kind: str, a: Image.Image, b: Image.Image, p: float) -> Ima
     outgoing = _scale_crop(a, 1 + _ZOOM_AMOUNT * p)         # zoom
     incoming = _scale_crop(b, 1 + _ZOOM_AMOUNT * (1 - p))
     return Image.blend(outgoing, incoming, p)
+
+
+def zoom_frame(image: Image.Image, factor: float) -> Image.Image:
+    """Enlarge a frame slightly around its centre (the slow push-in used on every scene)."""
+    return _scale_crop(image, factor)

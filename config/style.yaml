@@ -107,6 +107,8 @@ theme:
     progress_bar: true      # thin progress line at the top
     brand_text: "डिजिटल समझ"  # small channel name in the top-left corner ("" = none)
     brand_opacity: 0.55
+    pace: 1.35          # 1.0 = as before. Higher makes ALL animations and transitions faster (range 0.5 to 3)
+    drift_zoom: 0.03    # slow push-in on each scene (0 = off, 0.03 = 3% bigger by the end of the scene)
   phone:
     aspect: 0.5              # phone width divided by height
     bezel: 16                # frame thickness in pixels (at 1080 wide)

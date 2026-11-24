@@ -83,8 +83,12 @@ def resolve_cue_times(cues: list[str], words: list[WordTiming], lo: int, hi: int
     return times
 
 
-def estimated_voice(script: VideoScript) -> VoiceResult:
-    """A made-up voice track with speech-like word timings. For PREVIEWS AND TESTS only."""
+def estimated_voice(script: VideoScript, seconds_per_word: float | None = None) -> VoiceResult:
+    """A made-up voice track with speech-like word timings. For PREVIEWS AND TESTS only.
+
+    seconds_per_word: if given, all times are scaled so the narration averages this long per
+    word (pauses included). Without it, a rough built-in estimate is used.
+    """
     words: list[WordTiming] = []
     now = 0.0
     for scene in script.scenes:
@@ -92,4 +96,8 @@ def estimated_voice(script: VideoScript) -> VoiceResult:
             length = 0.12 + 0.05 * len(text)
             words.append(WordTiming(text, now, now + length))
             now += length + 0.03 + (0.28 if text[-1] in _PAUSE_MARKS else 0.0)
-    return VoiceResult(audio_path=Path("estimated.mp3"), duration_seconds=now, words=words)
+    if seconds_per_word and now > 0:
+        factor = seconds_per_word * len(words) / now
+        words = [WordTiming(word.text, word.start * factor, word.end * factor) for word in words]
+        now *= factor
+    return VoiceResult(Path("estimated.mp3"), now, words)
