@@ -47,6 +47,7 @@ logo:
 # Layouts the AI may choose from (each is a file in src/video/layouts/)
 allowed_layouts:
   - default
+  - motion_explainer
 # ------------------------------------------------------------------
 # theme - design system for the motion-graphics layouts
 # ------------------------------------------------------------------
@@ -95,6 +96,17 @@ theme:
     bar_seconds: 1.2    # progress bars filling
     gauge_seconds: 1.5  # gauge needle moving
     pulse_seconds: 1.6  # one emphasis pulse
+    transition: fade        # fade | push | zoom | cut (used when a scene does not choose)
+    transition_seconds: 0.35
+    scene_lead: 0.25        # visuals start this long BEFORE their narration (seconds)
+    cue_anticipation: 0.1   # items tied to a spoken word appear this long before the word
+    layout:                   # settings for the motion_explainer layout
+    side_margin: 0.09       # empty space left and right of the graphics (fraction of the width)
+    caption_band: 210       # height reserved for captions at the bottom of the safe area (pixels at 1080 wide)
+    caption_gap: 24         # space between the graphics and the caption band
+    progress_bar: true      # thin progress line at the top
+    brand_text: "डिजिटल समझ"  # small channel name in the top-left corner ("" = none)
+    brand_opacity: 0.55
   phone:
     aspect: 0.5              # phone width divided by height
     bezel: 16                # frame thickness in pixels (at 1080 wide)

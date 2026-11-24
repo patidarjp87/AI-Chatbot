@@ -1,0 +1,117 @@
+# upi_explainer.yaml - SAMPLE scene list for checking the motion_explainer look.
+# The narration was written for a VISUAL TEST. It is NOT checked against official sources,
+# so do not publish a video made from it.
+# Format: each scene has the narration ("text"), the graphic ("visual_type" + "visual"),
+# optional "highlight_words" for captions, and an optional "transition" (fade | push | zoom | cut).
+# "cues" are words from the narration; each item of the graphic appears when its word is spoken.
+title: "UPI से पैसे कैसे जाते हैं और ठगी कैसे होती है?"
+slug: upi-pin-safety-sample
+description: |
+  यूपीआई से पैसे भेजने का तरीका और पिन से जुड़ी ठगी से बचने की सरल समझ।
+
+  Sources: Sample script written for a visual test (not source-verified).
+hashtags: ["#Shorts", "#DigitalSamajh", "#UPI", "#साइबरसुरक्षा"]
+layout: motion_explainer
+
+scenes:
+  - text: "पैसे पाने के लिए अगर कोई आपसे पिन डलवाए, तो रुक जाइए!"
+    highlight_words: ["पिन", "रुक"]
+    visual_type: title_reveal
+    visual:
+      kicker: "डिजिटल समझ"
+      title: "UPI पिन: कब डालें, कब नहीं?"
+      highlight: ["UPI"]
+
+  - text: "आप ऐप में रकम और यूपीआई आईडी डालते हैं। फिर पिन से मंज़ूरी देते हैं। आपका बैंक रकम काटता है, और वह सामने वाले के खाते में पहुंचती है।"
+    highlight_words: ["रकम", "पिन", "बैंक"]
+    visual_type: process_diagram
+    transition: fade
+    visual:
+      title: "UPI पेमेंट: कदम दर कदम"
+      nodes:
+        - label: "आपका फोन"
+          icon: phone
+          caption: "रकम और यूपीआई आईडी डालें"
+        - label: "पिन से मंज़ूरी"
+          icon: lock
+          tone: warning
+          caption: "पिन डालकर भुगतान मंज़ूर करें"
+        - label: "आपका बैंक"
+          icon: bank
+          caption: "आपके खाते से रकम कटती है"
+        - label: "सामने वाले का बैंक"
+          icon: bank
+          tone: teal
+          caption: "रकम सामने वाले के खाते में जमा होती है"
+      cues: ["ऐप", "पिन", "बैंक", "सामने"]
+
+  - text: "ध्यान रखिए: पैसे पाने के लिए आपको कभी पिन नहीं डालना पड़ता।"
+    highlight_words: ["पिन", "नहीं"]
+    visual_type: comparison
+    transition: push
+    visual:
+      focus: 1
+      items:
+        - label: "पैसे पाना"
+          text: "पिन की जरूरत नहीं"
+          tone: success
+          icon: check
+        - label: "पैसे भेजना"
+          text: "पिन से मंज़ूरी चाहिए"
+          tone: warning
+          icon: warning
+
+  - text: "कई बार ठग रिफंड मिलेगा जैसा बहाना बनाकर आपको भुगतान की स्क्रीन तक ले आते हैं।"
+    highlight_words: ["ठग", "बहाना"]
+    visual_type: phone_mockup
+    transition: fade
+    visual:
+      screen: payment_request
+      title: "काल्पनिक उदाहरण"
+      sender: "अनजान व्यक्ति"
+      sender_note: "यह एक काल्पनिक स्क्रीन है"
+      amount: 5000
+      note: "रिफंड के लिए"
+      highlight: pay
+      tone: danger
+      callout:
+        text: "यहां पैसे आपके खाते से जाएंगे!"
+        tone: danger
+
+  - text: "जैसे ही आप पिन डालकर मंज़ूरी देते हैं, पैसे आपके खाते से चले जाते हैं।"
+    highlight_words: ["पिन", "खाते"]
+    visual_type: phone_mockup
+    transition: zoom
+    visual:
+      screen: pin_entry
+      title: "काल्पनिक उदाहरण"
+      prompt: "भुगतान की मंज़ूरी के लिए पिन डालें"
+      digits: 4
+      highlight: dots
+      tone: danger
+      callout:
+        text: "पिन डालते ही पैसे चले जाते हैं।"
+        tone: danger
+
+  - text: "तो ये तीन बातें याद रखिए। पैसे पाने के लिए पिन न डालें। स्क्रीन पर नाम और रकम पढ़ें। शक हो, तो कॉल काटकर खुद बैंक के ऐप में जांचें।"
+    highlight_words: ["पिन", "रकम", "शक"]
+    visual_type: checklist
+    transition: push
+    visual:
+      title: "3 सुरक्षा टिप्स"
+      tone: success
+      items:
+        - "पैसे पाने के लिए पिन न डालें"
+        - "स्क्रीन पर नाम और रकम पढ़ें"
+        - "शक हो तो कॉल काटें, ऐप में जांचें"
+      cues: ["पैसे", "स्क्रीन", "शक"]
+
+  - text: "पिन डालने का मतलब: पैसे जाएंगे। इसलिए सोचकर डालें, और डिजिटल समझ को फॉलो करें।"
+    highlight_words: ["पिन", "फॉलो"]
+    visual_type: information_card
+    transition: fade
+    visual:
+      tone: cyan
+      title: "याद रखें"
+      value: "पिन = पैसे जाएंगे"
+      text: "डिजिटल समझ को फॉलो करें।"
