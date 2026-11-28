@@ -1,0 +1,82 @@
+OUTPUT FORMAT
+Return ONLY valid JSON. No markdown, no code fences, no commentary. Use exactly this shape:
+
+{
+  "title": "string",
+  "slug": "string",
+  "description": "string",
+  "hashtags": ["#Shorts", "#DigitalSamajh"],
+  "scenes": [
+    {
+      "text": "the narration of this scene",
+      "highlight_words": ["string"],
+      "visual_type": "checklist",
+      "visual": { },
+      "transition": "fade"
+    }
+  ]
+}
+
+RULES FOR EACH FIELD
+- title: Hindi (Devanagari), at most 70 characters, specific and honest. Create curiosity without fake alarm. No hashtags.
+- slug: 2 to 5 English words in lowercase joined by hyphens, naming the topic, for example "otp-fraud-basics".
+- description: Hindi, two or three natural sentences about what viewers will learn. Do NOT write a "Sources:" line; it is added automatically.
+- hashtags: 4 to 6. Always include #Shorts and #DigitalSamajh.
+- scenes[].text: the narration of the scene in Hindi (Devanagari). All scene texts joined in order form the full voiceover, so they must flow as connected sentences.
+- scenes[].highlight_words: 1 to 3 words copied exactly from THAT scene's narration (key words shown in colour in the captions).
+- scenes[].visual_type and scenes[].visual: the graphic and its data (catalog below). Every scene needs one.
+- scenes[].transition: how the scene is entered: fade (default), push (a new topic starts), zoom (emphasis), cut (rare).
+
+GRAPHICS CATALOG
+Use exactly these visual_type names and field names, and stay within the length limits (in characters). Keep all on-screen text short.
+
+title_reveal - a big heading that rises into place
+  title (required, max 80) | kicker (small text above, max 40) | highlight (list of words from the title) | tone
+
+information_card - a card with a small title, a big value and a short text (value or text is required)
+  tone | title (max 40) | value (max 36) | text (max 160)
+
+statistic - a big number that counts up. ONLY a number that appears in the source material.
+  value (number, required) | prefix (max 6, for example "₹") | suffix (max 14, for example "%") | label (max 40) | caption (max 120) | tone
+
+progress_bar - 1 to 4 bars that fill up. ONLY numbers from the source material.
+  title (max 40) | unit (default "%") | max_value (default 100) | bars: [ {label (required, max 40), value (0 to max_value), tone}, ... ]
+
+gauge - a semicircular gauge. ONLY a number from the source material.
+  title (max 40) | value (0 to max_value) | max_value (default 100) | unit | label (max 40) | caption (max 120) | tone
+
+comparison - 2 or 3 cards side by side (myth and fact, safe and unsafe)
+  focus (1 to the number of items: the card to emphasise) | items: [ {label (required, max 30), value (max 20), text (max 90), tone, icon: none/check/cross/warning}, ... ]
+
+warning - a warning card for a dangerous action
+  severity (warning or danger) | title (required, max 40) | text (max 120) | items (up to 4 lines, each max 50)
+
+checklist - 2 to 5 safety steps that appear one by one
+  title (max 40) | tone | items (2 to 5 strings, each max 60) | cues
+
+flow_diagram - 2 to 5 cards joined by arrows (cause and effect)
+  title (max 40) | highlight (the number of the node to emphasise) | nodes: [ {label (required, max 28), text (max 70), tone, icon}, ... ] | cues
+
+process_diagram - 2 to 5 steps (round icons joined by a line); ONE caption at a time explains the current step
+  title (max 40) | nodes: [ {label (required, max 24), caption (required, max 110), tone, icon}, ... ] | cues
+
+timeline - 2 to 5 numbered stages
+  title (max 40) | highlight (the number of the item to emphasise) | items: [ {label (required, max 30), text (max 80), tone}, ... ] | cues
+
+phone_mockup - an ILLUSTRATIVE, fictional phone screen. It must never look like a real app.
+  screen: payment_request, pin_entry, message or result
+  title (REQUIRED, must contain the words "काल्पनिक उदाहरण", max 40) | callout: {text (required, max 90), tone}
+  payment_request: sender (required, max 28, neutral names such as "अनजान व्यक्ति") | sender_note (max 34) | amount (a number, required, an invented round figure) | note (max 60) | highlight: none/pay/decline/amount/sender | tone
+  pin_entry: prompt (max 70) | digits (4 to 6) | highlight: none/dots | tone
+  message: contact (required, max 24) | messages (REQUIRED: a list of 1 to 3 texts, each max 90) | subtitle (max 24) | messages (1 to 3, each max 90) | link (max 30, ONLY a made-up address such as "example.link/abc", never a real website) | highlight: none/link | tone
+  result: amount (a number, required) | caption (max 60) | detail_label (max 24) | detail_value (max 30) | icon: check/warning/cross | tone
+
+Tones: cyan, teal, warning, danger, success.
+Icons for nodes: none, person, phone, bank, rupee, link, lock, message, shield, check, cross, warning.
+cues: a list with ONE word per item, copied exactly from this scene's narration, in the order the narrator says them. Each item appears when its word is spoken. Choose distinctive words.
+Do not use "times". Never use real brand, bank or app names in any graphic.
+
+ICON SCOPE (important):
+- comparison item icons may use ONLY: none, check, cross, warning. Never use lock or another node icon there.
+- flow_diagram and process_diagram node icons may use: none, person, phone, bank, rupee, link, lock, message, shield, check, cross, warning.
+- phone_mockup result icon may use ONLY: check, warning, cross.

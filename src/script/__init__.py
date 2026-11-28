@@ -7,6 +7,7 @@ _REGISTRY = {
     "sample": "src.script.sample_provider:SampleScriptProvider",
     "gemini": "src.script.gemini_provider:GeminiScriptProvider",  # next steps
     "file": "src.script.file_provider:FileScriptProvider",
+    "gemini_motion": "src.script.motion_provider:GeminiMotionProvider",
 }
 
 
