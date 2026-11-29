@@ -1,25 +1,36 @@
-# daily.yml - Runs the news video pipeline in the cloud.
-# Two ways it starts:
-#   1. every day on a schedule (the cron line below)
-#   2. when you press "Run workflow" on the Actions tab (for testing)
-
-name: Daily news video
+# daily.yml - Builds the Hindi explainer video in the cloud and saves it (with its review sheet) as a download.
+# Starts: every day on the schedule (only from the default branch), or with "Run workflow" (with options).
+name: Daily Hindi explainer video
 
 on:
   schedule:
-    # GitHub uses UTC. 02:30 UTC = 8:00 AM India time. Change the numbers to change the time.
-    # Format: minute hour day-of-month month day-of-week
-    - cron: "30 2 * * *"
-  workflow_dispatch:   # adds the "Run workflow" button
+    - cron: "30 2 * * *"      # 02:30 UTC = 8:00 AM India time
+  workflow_dispatch:
+    inputs:
+      topic_id:
+        description: "Topic id from config/topics_evergreen.yaml (empty = today's topic)"
+        required: false
+        default: ""
+      structure:
+        description: "Script structure to force, for example myth_vs_fact (empty = today's)"
+        required: false
+        default: ""
+      upload_to_youtube:
+        description: "Upload to YouTube as PRIVATE after building"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read       # the job only needs to read the code
+  contents: read
+
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
 
 jobs:
   build-video:
     runs-on: ubuntu-latest
-    timeout-minutes: 45   # stop the job if something hangs
-
+    timeout-minutes: 60
     steps:
       - name: Get the code
         uses: actions/checkout@v6
@@ -28,25 +39,45 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip       # reuse downloaded packages to save time
+          cache: pip
 
       - name: Install packages
         run: pip install -r requirements.txt
 
-      - name: Run tests
-        run: python -m pytest
+      - name: Check the font is in the repository
+        run: test -f assets/fonts/Hind-Bold.ttf
 
-      - name: Build the video and upload it (tries again if something is busy)
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Build the video (tries again if Google is busy)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          TOPIC_ID: ${{ inputs.topic_id }}
+          STRUCTURE: ${{ inputs.structure }}
+          UPLOAD: ${{ github.event_name == 'schedule' && vars.AUTO_UPLOAD || inputs.upload_to_youtube }}
+          PYTHONUTF8: "1"
         run: |
+          for value in "$TOPIC_ID" "$STRUCTURE"; do
+            if ! [[ "$value" =~ ^[a-z0-9_]*$ ]]; then
+              echo "Invalid input: only lowercase letters, digits and underscores are allowed."
+              exit 2
+            fi
+          done
+
+          args=(--set script.provider=gemini_motion --set footage.provider=none)
+          if [ -n "$TOPIC_ID" ]; then args+=(--set "news.evergreen.topic_id=$TOPIC_ID"); fi
+          if [ -n "$STRUCTURE" ]; then args+=(--set "script.force_structure=$STRUCTURE"); fi
+          if [ "$UPLOAD" = "true" ]; then
+            args+=(--set upload.provider=youtube --set upload.youtube.mode=private)
+          fi
+
           for attempt in 1 2 3; do
             echo "Attempt $attempt of 3"
-            python -m src.main && code=0 || code=$?
+            python -m src.main "${args[@]}" && code=0 || code=$?
             if [ "$code" -eq 0 ]; then
               exit 0
             fi
@@ -62,13 +93,20 @@ jobs:
           echo "All attempts failed."
           exit 1
 
-      - name: List created files
-        run: ls -lh output/*
-
-      - name: Save the video for download
+      - name: Save the video and review sheet
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: news-video-${{ github.run_number }}
+          name: video-${{ github.run_number }}
           path: output/
-          retention-days: 7          # lower = less storage used
-          if-no-files-found: error   # mark the run as failed if no video was made
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Save debug files if the run failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-${{ github.run_number }}
+          path: tmp/
+          retention-days: 3
+          if-no-files-found: ignore

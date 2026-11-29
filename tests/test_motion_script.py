@@ -190,20 +190,36 @@ def test_lock_in_a_comparison_is_corrected_to_a_safe_icon():
 
 def test_style_problems_carry_a_usable_plan():
     data = good_data()
-    data["scenes"] = data["scenes"][:5]                                     # too few scenes
+    data["scenes"] = data["scenes"][:7]                                     # too few scenes
     with pytest.raises(SoftRuleError) as info:
         check(data)
-    assert len(info.value.script.scenes) == 5 and info.value.problems
+    assert len(info.value.script.scenes) == 7 and info.value.problems
 
 
 def test_a_safe_plan_with_style_problems_is_used_after_the_tries_run_out():
     data = good_data()
-    data["scenes"] = data["scenes"][:5]
+    data["scenes"] = data["scenes"][:7]
     provider = _provider([json.dumps(data, ensure_ascii=False)] * 10)
     script = provider.generate([NEWS])
-    assert len(script.scenes) == 5 and len(provider.prompts) == 4
+    assert len(script.scenes) == 7 and len(provider.prompts) == 4
 
 
 def test_invalid_json_gets_a_clear_message_and_a_light_repair():
     from src.script.gemini_provider import _extract_json
     assert _extract_json('{"a": [1, 2,], // note\n "b": 1}') == {"a": [1, 2], "b": 1}
+
+def test_json_repair_never_touches_text_inside_strings():
+    from src.script.gemini_provider import _extract_json
+    raw = '{"u": "https://example.org/a", "t": "a // not a comment, ]", "n": [1, 2,], "k": 1, // note\n "z": 2}'
+    assert _extract_json(raw) == {"u": "https://example.org/a", "t": "a // not a comment, ]",
+                                  "n": [1, 2], "k": 1, "z": 2}
+
+
+def test_valid_icons_are_left_alone_and_a_bad_comparison_icon_is_repaired():
+    script = check(good_data())
+    assert [n["icon"] for n in script.scenes[2].visual["nodes"]] == ["phone", "lock", "bank"]   # valid: unchanged
+    data = good_data()
+    data["scenes"][3]["visual"]["items"][0]["icon"] = "lock"       # not allowed in a comparison card
+    items = check(data).scenes[3].visual["items"]
+    assert items[0]["icon"] in ("none", "check", "cross", "warning")
+    assert items[1]["icon"] == "check"                             # untouched

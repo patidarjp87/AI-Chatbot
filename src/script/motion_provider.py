@@ -4,9 +4,9 @@ one animated graphic per scene (see src/video/gfx/components).
 Settings: script.motion.* (prompt files and rules, see settings.yaml). Everything the AI returns is
 checked by motion_rules.validate_ai_script. If a rule is broken, Gemini is told exactly what was
 wrong and asked again (script.motion.attempts times).
-  - A HARD problem (unsafe or unusable) must be fixed: after the attempts the run stops.
+  - A HARD problem (unsafe, unusable, or far too small) must be fixed: after the attempts the run stops.
   - STYLE problems (pacing, variety) are asked about too, but after the attempts the best plan that is
-    safe is used anyway, with a warning that lists its problems. Read such plans carefully.
+    safe is used anyway. Its problems are written into script.meta and into review.md. Read such plans carefully.
 Model fallback, rounds and retries are inherited from GeminiScriptProvider.
 """
 from __future__ import annotations
@@ -66,6 +66,13 @@ class GeminiMotionProvider(GeminiScriptProvider):
         except OSError:
             pass
 
+    @staticmethod
+    def _stamp(script: VideoScript, attempt: int, model: str, problems: list[str]) -> VideoScript:
+        """Record how the plan was made (it ends up in script.json and review.md)."""
+        script.meta = {"provider": "gemini_motion", "model": model, "attempts": attempt,
+                       "style_problems": list(problems)}
+        return script
+
     def generate(self, news_items: list[NewsItem]) -> VideoScript:
         rules = MotionRules.from_config(self.cfg)
         min_words, max_words = word_limits(self.cfg)
@@ -75,15 +82,17 @@ class GeminiMotionProvider(GeminiScriptProvider):
 
         feedback = ""
         last_problem: Exception | None = None
-        best: SoftRuleError | None = None     # the safe plan with the fewest style problems so far
+        best: SoftRuleError | None = None          # the safe plan with the fewest style problems so far
+        best_info = (0, "")                        # (attempt, model) that wrote it
         for attempt in range(1, rules.attempts + 1):
             raw = self._call_model(prompt + feedback)
+            used = getattr(self, "_preferred", "") or ""
             try:
                 script = validate_ai_script(_extract_json(raw), self.cfg, news_items, min_words, max_words)
-            except SoftRuleError as exc:      # safe, but pacing or variety rules are broken
+            except SoftRuleError as exc:           # safe, but pacing or variety rules are broken
                 last_problem = exc
                 if best is None or len(exc.problems) <= len(best.problems):
-                    best = exc
+                    best, best_info = exc, (attempt, used)
                 log.warning("Attempt %d/%d: the plan is safe but breaks style rules: %s", attempt, rules.attempts, exc)
                 self._save_rejected(raw, exc)
                 feedback = ("\n\nYOUR PREVIOUS ANSWER BROKE THESE RULES: " + " ".join(exc.problems[:4])
@@ -96,7 +105,7 @@ class GeminiMotionProvider(GeminiScriptProvider):
                 feedback = (f"\n\nYOUR PREVIOUS ANSWER WAS NOT VALID JSON ({exc}). Return ONLY one JSON object: no comments, "
                             "no trailing commas, no text before or after it, and every key and string in double quotes.")
                 continue
-            except ValueError as exc:         # a hard rule was broken
+            except ValueError as exc:              # a hard rule was broken
                 last_problem = exc
                 log.warning("Attempt %d/%d: the scene plan was rejected: %s", attempt, rules.attempts, exc)
                 self._save_rejected(raw, exc)
@@ -105,11 +114,11 @@ class GeminiMotionProvider(GeminiScriptProvider):
                 continue
             log.info("Scene plan accepted: %d scenes, %d words, graphics: %s", len(script.scenes), script.word_count,
                      ", ".join(scene.visual_type for scene in script.scenes))
-            return script
+            return self._stamp(script, attempt, used, [])
 
         if best is not None:
             log.warning("Using the best safe plan after %d attempts. It still breaks these style rules, so read it "
                         "carefully: %s", rules.attempts, " | ".join(best.problems[:4]))
-            return best.script
+            return self._stamp(best.script, best_info[0], best_info[1], best.problems)
         raise RuntimeError(f"Gemini did not produce a valid scene plan after {rules.attempts} attempts. "
                            f"Last problem: {last_problem}")

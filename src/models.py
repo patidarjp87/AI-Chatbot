@@ -43,6 +43,7 @@ class VideoScript:
     scenes: list[Scene]
     layout: str = "default"
     slug: str = ""                              # short English name, used for the output folder
+    meta: dict = field(default_factory=dict)    # how the plan was made (model, attempts, style problems)
 
     @property
     def voiceover_text(self) -> str:

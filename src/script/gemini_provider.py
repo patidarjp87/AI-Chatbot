@@ -73,6 +73,49 @@ def word_limits(cfg: Config) -> tuple[int, int]:
     max_words = int(rate * max_seconds / 60 * 0.9)  # 10% safety margin
     return int(max_words * _MIN_WORD_RATIO), max_words
 
+def _string_mask(text: str) -> list[bool]:
+    """True for every character that is inside a JSON string (including its quotes)."""
+    mask, inside, escaped = [], False, False
+    for ch in text:
+        if inside:
+            mask.append(True)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                inside = False
+        else:
+            mask.append(ch == '"')
+            if ch == '"':
+                inside = True
+    return mask
+
+
+def _repair_json(text: str) -> str:
+    """Remove // comments and trailing commas, never touching anything inside a string."""
+    mask = _string_mask(text)
+    kept, i = [], 0
+    while i < len(text):                                   # pass 1: comments
+        if not mask[i] and text.startswith("//", i):
+            newline = text.find("\n", i)
+            i = len(text) if newline == -1 else newline
+            continue
+        kept.append(text[i])
+        i += 1
+    text = "".join(kept)
+    mask = _string_mask(text)
+    out = []
+    for i, ch in enumerate(text):                          # pass 2: trailing commas
+        if ch == "," and not mask[i]:
+            j = i + 1
+            while j < len(text) and text[j] in " \t\r\n":
+                j += 1
+            if j < len(text) and text[j] in "}]":
+                continue
+        out.append(ch)
+    return "".join(out)
+
 
 def _extract_json(raw: str) -> dict:
     """Pull the JSON object out of Gemini's answer, even if it added code fences or small mistakes."""
@@ -86,36 +129,7 @@ def _extract_json(raw: str) -> dict:
     try:
         return json.loads(snippet)
     except json.JSONDecodeError:
-        repaired = []
-        in_string = False
-        escaped = False
-        index = 0
-        while index < len(snippet):
-            char = snippet[index]
-            if in_string:
-                repaired.append(char)
-                if escaped:
-                    escaped = False
-                elif char == "\\":
-                    escaped = True
-                elif char == '"':
-                    in_string = False
-                index += 1
-                continue
-            if char == '"':
-                in_string = True
-                repaired.append(char)
-                index += 1
-                continue
-            if char == "/" and index + 1 < len(snippet) and snippet[index + 1] == "/":
-                newline = snippet.find("\n", index)
-                index = len(snippet) if newline == -1 else newline
-                continue
-            repaired.append(char)
-            index += 1
-        repaired = "".join(repaired)
-        repaired = re.sub(r",(\s*[}\]])", r"\1", repaired)                  # trailing commas
-        return json.loads(repaired)                                         # still invalid: raises JSONDecodeError
+        return json.loads(_repair_json(snippet))
 
 
 def _as_list(value) -> list:

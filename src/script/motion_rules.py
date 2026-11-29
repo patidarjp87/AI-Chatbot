@@ -19,6 +19,7 @@ from src.models import NewsItem, VideoScript
 from src.script.file_provider import parse_scene_file
 from src.utils.logger import get_logger
 from src.video.gfx.components.base import normalize_word
+from src.script.motion_checks import hard_checks
 from src.video.gfx.scenes import _ITEM_KEYS, TIMED_TYPES
 
 log = get_logger(__name__)
@@ -279,6 +280,7 @@ def validate_ai_script(data, cfg: Config, news_items: list[NewsItem], min_words:
         raise ValueError(str(exc)) from None
 
     scenes = script.scenes
+    hard_checks(script, cfg, min_words)       # minimum size and absolute claims (hard rules)
     soft: list[str] = []
     if not rules.min_scenes <= len(scenes) <= rules.max_scenes:
         soft.append(f"The plan has {len(scenes)} scenes; it must have {rules.min_scenes} to {rules.max_scenes} scenes.")

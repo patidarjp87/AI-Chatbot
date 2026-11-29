@@ -94,3 +94,29 @@ def load_config() -> Config:
         raise ConfigError(f"settings.yaml is missing sections: {', '.join(missing)}")
 
     return Config(settings=settings, style=style)
+
+def apply_overrides(cfg: Config, overrides: list[str]) -> None:
+    """Change settings for THIS RUN ONLY. Each override looks like 'upload.youtube.mode=private'.
+
+    Values are read as YAML, so false, 5, 0.75 and text all work. The first part of the key must be an
+    existing section of settings.yaml, so a typo in a section name is caught.
+    """
+    for item in overrides:
+        key, separator, raw = item.partition("=")
+        key = key.strip()
+        if not separator or not key:
+            raise ConfigError(f"--set needs the form key=value, for example upload.provider=manual (got '{item}')")
+        try:
+            value = yaml.safe_load(raw)
+        except yaml.YAMLError as exc:
+            raise ConfigError(f"--set {key}: the value '{raw}' is not valid: {exc}") from None
+        parts = key.split(".")
+        if parts[0] not in cfg.settings:
+            raise ConfigError(f"--set {key}: unknown section '{parts[0]}'")
+        node = cfg.settings
+        for part in parts[:-1]:
+            child = node.setdefault(part, {})
+            if not isinstance(child, dict):
+                raise ConfigError(f"--set {key}: '{part}' is a single value, not a section")
+            node = child
+        node[parts[-1]] = value
