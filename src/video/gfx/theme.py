@@ -78,6 +78,17 @@ class Theme:
         self.reveal = _number(cfg, "theme.motion.reveal_seconds", 0.6, 0.05, 4)
         self.stagger = _number(cfg, "theme.motion.stagger_seconds", 0.18, 0, 2)
         self.slide = self.px(_number(cfg, "theme.motion.slide_pixels", 140, 0, 600))
+        self.count_seconds = _number(cfg, "theme.motion.count_seconds", 1.4, 0.2, 8)
+        self.bar_seconds = _number(cfg, "theme.motion.bar_seconds", 1.2, 0.2, 8)
+        self.gauge_seconds = _number(cfg, "theme.motion.gauge_seconds", 1.5, 0.2, 8)
+        self.pulse_seconds = _number(cfg, "theme.motion.pulse_seconds", 1.6, 0.4, 6)
+        self.phone_aspect = _number(cfg, "theme.phone.aspect", 0.5, 0.35, 0.8)
+        self.phone_bezel = max(4, self.px(_number(cfg, "theme.phone.bezel", 16, 4, 60)))
+        self.phone_max_width = _number(cfg, "theme.phone.max_width_fraction", 0.8, 0.3, 1.0)
+        # Pace: one setting that makes every animation faster (above 1) or slower (below 1)
+        self.pace = _number(cfg, "theme.motion.pace", 1.0, 0.5, 3.0)
+        for name in ("fade", "reveal", "stagger", "count_seconds", "bar_seconds", "gauge_seconds", "pulse_seconds"):
+            setattr(self, name, getattr(self, name) / self.pace)
         self.ease_name = str(cfg.style_value("theme.motion.ease", "out_cubic"))
         if self.ease_name not in EASINGS:
             raise ConfigError(f"style.yaml theme.motion.ease must be one of: {', '.join(EASINGS)}")

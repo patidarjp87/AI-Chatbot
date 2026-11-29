@@ -7,6 +7,7 @@ a readable message if it is unusable.
 """
 from __future__ import annotations
 
+import math
 import unicodedata
 
 from PIL import Image
@@ -35,6 +36,24 @@ def choice(spec: dict, key: str, allowed: tuple, default: str) -> str:
     if value not in allowed:
         raise ValueError(f"'{key}' must be one of: {', '.join(allowed)} (got '{value}')")
     return value
+
+
+def number_value(spec: dict, key: str, low: float, high: float, required: bool = True, default=None):
+    """Read a number field from a scene spec and check it is between low and high."""
+    value = spec.get(key)
+    if value is None or value == "":
+        if required:
+            raise ValueError(f"'{key}' is required")
+        return default
+    if isinstance(value, bool):
+        raise ValueError(f"'{key}' must be a number")
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"'{key}' must be a number (got {value!r})") from None
+    if not math.isfinite(number) or not low <= number <= high:
+        raise ValueError(f"'{key}' must be between {low:g} and {high:g} (got {number:g})")
+    return number
 
 
 def as_word_list(value) -> list[str]:
@@ -74,6 +93,27 @@ def wrap_words(words: list[str], font, max_width: float) -> list[list[str]]:
     if current:
         lines.append(current)
     return lines
+
+
+def wrap_balanced(words: list[str], font, max_width: float) -> list[list[str]]:
+    """Like wrap_words, but the lines come out about equally long (nicer for headings)."""
+    if not words:
+        return []
+    lines = wrap_words(words, font, max_width)
+    count = len(lines)
+    if count < 2:
+        return lines
+    low = max(font.getlength(word) for word in words)
+    high = max_width
+    best = lines
+    for _ in range(12):  # find the narrowest width that still needs only `count` lines
+        middle = (low + high) / 2
+        trial = wrap_words(words, font, middle)
+        if len(trial) <= count:
+            best, high = trial, middle
+        else:
+            low = middle
+    return best
 
 
 class Component:

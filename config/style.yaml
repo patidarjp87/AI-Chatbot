@@ -47,6 +47,7 @@ logo:
 # Layouts the AI may choose from (each is a file in src/video/layouts/)
 allowed_layouts:
   - default
+  - motion_explainer
 # ------------------------------------------------------------------
 # theme - design system for the motion-graphics layouts
 # ------------------------------------------------------------------
@@ -67,7 +68,7 @@ theme:
     heading: assets/fonts/Hind-Bold.ttf
     body: assets/fonts/Hind-Medium.ttf
   type:                 # text sizes in pixels at 1080 px width; scaled for other sizes
-    heading: 96
+    heading: 112
     subheading: 72
     title: 52
     body: 46
@@ -91,6 +92,27 @@ theme:
     stagger_seconds: 0.18
     slide_pixels: 140
     ease: out_cubic     # linear | in_cubic | out_quad | out_cubic | in_out_cubic | in_out_sine | out_back
+    count_seconds: 1.4  # how long numbers take to count up
+    bar_seconds: 1.2    # progress bars filling
+    gauge_seconds: 1.5  # gauge needle moving
+    pulse_seconds: 1.6  # one emphasis pulse
+    transition: fade        # fade | push | zoom | cut (used when a scene does not choose)
+    transition_seconds: 0.35
+    scene_lead: 0.25        # visuals start this long BEFORE their narration (seconds)
+    cue_anticipation: 0.1   # items tied to a spoken word appear this long before the word
+    layout:                   # settings for the motion_explainer layout
+    side_margin: 0.09       # empty space left and right of the graphics (fraction of the width)
+    caption_band: 210       # height reserved for captions at the bottom of the safe area (pixels at 1080 wide)
+    caption_gap: 24         # space between the graphics and the caption band
+    progress_bar: true      # thin progress line at the top
+    brand_text: "डिजिटल समझ"  # small channel name in the top-left corner ("" = none)
+    brand_opacity: 0.55
+    pace: 1.35          # 1.0 = as before. Higher makes ALL animations and transitions faster (range 0.5 to 3)
+    drift_zoom: 0.03    # slow push-in on each scene (0 = off, 0.03 = 3% bigger by the end of the scene)
+  phone:
+    aspect: 0.5              # phone width divided by height
+    bezel: 16                # frame thickness in pixels (at 1080 wide)
+    max_width_fraction: 0.8  # the phone is never wider than this part of its box
   supersample: 2        # 2 = smooth edges (cached once); 1 = faster, rougher edges
   safe_area:            # fractions of the frame kept clear of YouTube's buttons and title (approximate)
     shorts: { left: 0.06, top: 0.08, right: 0.12, bottom: 0.20 }

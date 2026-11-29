@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date
+import time
 
 from src.config_loader import Config, ConfigError
 from src.models import NewsItem, Scene, VideoScript
@@ -37,14 +38,32 @@ _SLUG_LIMIT = 40
 _TRANSIENT_CODES = {429, 500, 502, 503, 504}  # busy or temporarily broken: wait, then try another model
 _NEXT_MODEL_CODES = {403, 404}                # this model can't be used with this key: try another
 
+# Names of connection-problem errors. They are checked by NAME so this works whichever HTTP library the SDK uses.
+_NETWORK_ERROR_NAMES = {"ReadError", "WriteError", "ConnectError", "ConnectTimeout", "ReadTimeout", "WriteTimeout",
+                        "PoolTimeout", "TimeoutException", "RemoteProtocolError", "NetworkError", "TransportError",
+                        "ProtocolError"}
+
+
+def _is_network_error(exc: BaseException) -> bool:
+    """True for a dropped or stalled connection (not an answer from Google)."""
+    if isinstance(getattr(exc, "code", None), int):   # Google answered with an HTTP code: not a network problem
+        return False
+    seen: set[int] = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        if isinstance(exc, (OSError, TimeoutError)) or type(exc).__name__ in _NETWORK_ERROR_NAMES:
+            return True
+        exc = exc.__cause__ or exc.__context__
+    return False
+
 
 class _EmptyAnswer(RuntimeError):
     """Gemini answered with no text (it may have been blocked)."""
 
 
 def _is_transient(exc: Exception) -> bool:
-    """True if waiting a little and trying again could work."""
-    return getattr(exc, "code", None) in _TRANSIENT_CODES
+    """True if waiting a little and trying again could work (a busy model or a connection problem)."""
+    return getattr(exc, "code", None) in _TRANSIENT_CODES or _is_network_error(exc)
 
 
 def word_limits(cfg: Config) -> tuple[int, int]:
@@ -54,16 +73,63 @@ def word_limits(cfg: Config) -> tuple[int, int]:
     max_words = int(rate * max_seconds / 60 * 0.9)  # 10% safety margin
     return int(max_words * _MIN_WORD_RATIO), max_words
 
+def _string_mask(text: str) -> list[bool]:
+    """True for every character that is inside a JSON string (including its quotes)."""
+    mask, inside, escaped = [], False, False
+    for ch in text:
+        if inside:
+            mask.append(True)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                inside = False
+        else:
+            mask.append(ch == '"')
+            if ch == '"':
+                inside = True
+    return mask
+
+
+def _repair_json(text: str) -> str:
+    """Remove // comments and trailing commas, never touching anything inside a string."""
+    mask = _string_mask(text)
+    kept, i = [], 0
+    while i < len(text):                                   # pass 1: comments
+        if not mask[i] and text.startswith("//", i):
+            newline = text.find("\n", i)
+            i = len(text) if newline == -1 else newline
+            continue
+        kept.append(text[i])
+        i += 1
+    text = "".join(kept)
+    mask = _string_mask(text)
+    out = []
+    for i, ch in enumerate(text):                          # pass 2: trailing commas
+        if ch == "," and not mask[i]:
+            j = i + 1
+            while j < len(text) and text[j] in " \t\r\n":
+                j += 1
+            if j < len(text) and text[j] in "}]":
+                continue
+        out.append(ch)
+    return "".join(out)
+
 
 def _extract_json(raw: str) -> dict:
-    """Pull the JSON object out of Gemini's answer, even if it added code fences."""
+    """Pull the JSON object out of Gemini's answer, even if it added code fences or small mistakes."""
     text = raw.strip()
     text = re.sub(r"^```(?:json)?\s*", "", text)
     text = re.sub(r"\s*```$", "", text)
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end == -1:
         raise ValueError("no JSON object found in the answer")
-    return json.loads(text[start:end + 1])
+    snippet = text[start:end + 1]
+    try:
+        return json.loads(snippet)
+    except json.JSONDecodeError:
+        return json.loads(_repair_json(snippet))
 
 
 def _as_list(value) -> list:
@@ -154,8 +220,14 @@ class GeminiScriptProvider(ScriptProvider):
 
         self._attempts = int(cfg.setting("script.gemini.attempts_per_model", 2))
         self._retry_delay = float(cfg.setting("script.gemini.retry_delay_seconds", 10))
+        self._rounds = max(1, int(cfg.setting("script.gemini.rounds", 3)))
+        self._round_wait = max(0.0, float(cfg.setting("script.gemini.round_wait_seconds", 45)))
+        self._max_total = max(30.0, float(cfg.setting("script.gemini.max_total_minutes", 10)) * 60)
         self._temperature = float(cfg.setting("script.gemini.temperature", 0.7))
-        self._client = genai.Client(api_key=key)
+        timeout = float(cfg.setting("script.gemini.timeout_seconds", 120))
+        if timeout <= 0:
+            raise ConfigError("script.gemini.timeout_seconds must be greater than 0")
+        self._client = genai.Client(api_key=key, http_options={"timeout": int(timeout * 1000)})  # the SDK counts milliseconds
 
     # ---------- building the request ----------
     def _read_prompt(self, setting_key: str) -> str:
@@ -220,34 +292,69 @@ class GeminiScriptProvider(ScriptProvider):
         log.info("Gemini answered using model %s", model)
         return text
 
-    def _call_model(self, prompt: str) -> str:
-        """Try each model in order until one answers.
+    def _try_models(self, prompt: str, deadline: float | None = None):
+        """One pass over the models, starting with the one that answered last time.
 
-        - Busy errors (503 and similar): wait a little and retry, then move to the next model.
+        Returns (answer, last_error). The answer is None when every model failed (or the time limit passed).
+        - Busy errors (503...) and dropped connections: wait a little, retry, then move to the next model.
         - Model not usable (403/404) or empty answer: move to the next model at once.
         - Anything else (for example a bad key): stop immediately, because retrying cannot help.
         """
+        models = list(self._models)
+        preferred = getattr(self, "_preferred", None)
+        if preferred in models:
+            models.remove(preferred)
+            models.insert(0, preferred)
+
         last_error: Exception | None = None
-        for model in self._models:
+        for model in models:
+            if deadline is not None and time.monotonic() >= deadline:
+                log.warning("Time limit reached; not trying %s.", model)
+                break
             attempt = retry(
                 attempts=self._attempts,
                 delay=self._retry_delay,
-                giveup=lambda exc: not _is_transient(exc),  # only busy errors are worth waiting for
+                giveup=lambda exc: not _is_transient(exc),
             )(self._call_one_model)
             try:
-                return attempt(model, prompt)
+                answer = attempt(model, prompt)
             except _EmptyAnswer as exc:
                 last_error = exc
                 log.warning("%s Trying the next model.", exc)
+                continue
             except Exception as exc:
                 code = getattr(exc, "code", None)
-                if code in _TRANSIENT_CODES or code in _NEXT_MODEL_CODES:
+                if _is_transient(exc) or code in _NEXT_MODEL_CODES:
                     last_error = exc
-                    log.warning("Model %s is unavailable (error %s). Trying the next model.", model, code)
+                    log.warning("Model %s is unavailable (%s). Trying the next model.", model,
+                                code or type(exc).__name__)
                     continue
                 raise  # a real problem, such as a bad key
+            self._preferred = model
+            return answer, None
+        return None, last_error
+
+    def _call_model(self, prompt: str) -> str:
+        """Go through the models; if all are busy, wait and go through them again (script.gemini.rounds)."""
+        rounds = max(1, int(getattr(self, "_rounds", 1)))
+        wait = float(getattr(self, "_round_wait", 0))
+        limit = getattr(self, "_max_total", None)
+        deadline = time.monotonic() + limit if limit else None
+        last_error: Exception | None = None
+        for number in range(1, rounds + 1):
+            answer, last_error = self._try_models(prompt, deadline)
+            if answer is not None:
+                return answer
+            if number < rounds:
+                if deadline is not None and time.monotonic() + wait >= deadline:
+                    log.warning("Time limit reached; giving up.")
+                    break
+                log.warning("Every model is busy. Waiting %.0f s, then trying again (round %d of %d).",
+                            wait, number + 1, rounds)
+                time.sleep(wait)
         raise RuntimeError(f"All Gemini models failed. Last error: {last_error}") from last_error
 
+  
     # ---------- the main method ----------
     def generate(self, news_items: list[NewsItem]) -> VideoScript:
         min_words, max_words = word_limits(self.cfg)

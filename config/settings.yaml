@@ -36,8 +36,8 @@ news:
 
 # ---------- Step 2: script + scene plan ----------
 script:
-  provider: gemini          # sample (no key) | gemini
-  speaking_rate_wpm: 125    # Hindi narration runs at about 125-135 words per minute
+  provider: gemini_motion          # sample (no key) | gemini
+  speaking_rate_wpm: 144    # Hindi narration runs at about 125-135 words per minute
   script_prompt_file: config/prompts/script_prompt.txt
   scene_prompt_file: config/prompts/scene_plan_prompt.txt
   force_structure: ""       # type a structure name below to force it while testing
@@ -60,21 +60,72 @@ script:
   gemini:
     # Models are tried in this order. If one is busy (503) or unavailable, the next is used.
     models:
-      - gemini-3.8-flash
+      - gemini-3.8-flash          # strongest first. When busy, the code moves on within seconds
       - gemini-3.7-flash
       - gemini-3.6-flash
       - gemini-3.5-flash
-    attempts_per_model: 2
+      - gemini-3.1-flash-lite     # last resort, and weaker
+      - gemma-4-26b-a4b-it
+      - gemini-3.5-flash-lite
+    attempts_per_model: 1         # the rounds below do the retrying
     retry_delay_seconds: 10
+    timeout_seconds: 90          # one request may take up to this long
+    rounds: 3                   # how many times to go through ALL the models when they are all busy
+    round_wait_seconds: 45        # pause between rounds
     api_key_env: GEMINI_API_KEY
     temperature: 0.7
+    max_total_minutes: 10
+  motion:                   # used by the gemini_motion provider (animated explainer scene plans)
+    script_prompt_file: config/prompts/motion_script_prompt.txt
+    scene_prompt_file: config/prompts/motion_scene_prompt.txt
+    attempts: 4             # how many times Gemini may try again after the code rejects its plan
+    min_scenes: 8
+    max_scenes: 12
+    scene_words_min: 4
+    scene_words_max: 22     # a longer scene feels slow
+    hook_words_max: 14      # the first scene must start fast
+    min_visual_types: 3     # at least this many different graphics per video
+    max_same_in_row: 2
+    min_hindi_share: 0.6    # share of Devanagari letters in each narration
+    floor_share: 0.75         # a plan below this share of the minimum scenes or words is rejected
+    risky_phrases:            # absolute claims and promises that are rejected (edit freely)
+      - "100%"
+      - "१००%"
+      - "100 प्रतिशत"
+      - "पूरी तरह सुरक्षित"
+      - "हमेशा सुरक्षित"
+      - "कभी हैक नहीं"
+      - "हैक नहीं हो सकता"
+      - "हैक नहीं कर पाएगा"
+      - "गारंटी"
+      - "guaranteed"
+      - "पैसे वापस मिल जाएंगे"
+      - "पैसे वापस मिल जाएगा"
+      - "पैसे वापस मिलेंगे"
+      - "पैसे वापस मिलेगा"
+      - "रकम वापस मिल जाएगी"
+    blocked_terms:          # real brand or bank names that must not appear in graphics
+      - phonepe
+      - paytm
+      - google pay
+      - gpay
+      - bhim
+      - amazon pay
+      - whatsapp pay
+      - sbi
+      - hdfc
+      - icici
+      - axis bank
+      - kotak
+      - पेटीएम
+      - फोनपे
 
 # ---------- Step 3: voiceover ----------
 voice:
   provider: edge            # edge | elevenlabs | recorded
   edge:
     voice_name: hi-IN-MadhurNeural   # alternative: hi-IN-SwaraNeural
-    rate: "+0%"
+    rate: "+12%"
     pitch: "+0Hz"
   elevenlabs:               # later phase
     api_key_env: ELEVENLABS_API_KEY
@@ -85,7 +136,7 @@ voice:
 
 # ---------- Step 4: stock footage ----------
 footage:
-  provider: pixabay         # none | pixabay
+  provider: none         # none | pixabay
   pixabay:
     api_key_env: PIXABAY_API_KEY
     quality: large          # large | medium | small. Lower = faster downloads, softer picture

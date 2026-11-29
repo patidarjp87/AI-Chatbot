@@ -17,6 +17,7 @@ from src.utils.logger import get_logger
 from src.utils.paths import ensure_dir
 from src.video.builder import build_video
 from src.voice import get_voice_provider
+from src.utils.review import build_review
 
 log = get_logger(__name__)
 TOTAL_STEPS = 6
@@ -73,6 +74,7 @@ def run(cfg: Config) -> Path:
     _, _, max_seconds = cfg.video_size
     if voice.duration_seconds > max_seconds:
         log.warning("Voiceover is %.1fs, longer than the %ss limit", voice.duration_seconds, max_seconds)
+    (run_dir / "review.md").write_text(build_review(script, news_items, voice.duration_seconds), encoding="utf-8")
 
     log.info("Step 4/%d: getting footage (%s)", TOTAL_STEPS, cfg.setting("footage.provider"))
     footage = get_footage_provider(cfg).fetch(script, run_dir)

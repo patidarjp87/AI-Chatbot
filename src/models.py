@@ -28,6 +28,10 @@ class Scene:
     on_screen_text: str = ""                    # big text shown on screen
     highlight_words: list[str] = field(default_factory=list)  # accent-colored words
     presenter_moment: bool = False              # later phase: presenter cut-in here
+    # Motion-graphics fields (used by the motion_explainer layout; all optional)
+    visual_type: str = ""                       # a graphic name, e.g. "checklist" (see src/video/gfx/components)
+    visual: dict = field(default_factory=dict)  # the data for that graphic
+    transition: str = ""                        # how this scene is entered: fade | push | zoom | cut ("" = default)
 
 
 @dataclass
@@ -39,6 +43,7 @@ class VideoScript:
     scenes: list[Scene]
     layout: str = "default"
     slug: str = ""                              # short English name, used for the output folder
+    meta: dict = field(default_factory=dict)    # how the plan was made (model, attempts, style problems)
 
     @property
     def voiceover_text(self) -> str:

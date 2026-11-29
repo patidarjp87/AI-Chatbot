@@ -22,22 +22,43 @@ from src.video.gfx.layers import GridBackground  # noqa: E402
 from src.video.gfx.theme import Theme  # noqa: E402
 
 SAMPLES = {
-    "title": ("title_reveal", {
-        "kicker": "डिजिटल समझ", "title": "UPI पेमेंट कैसे काम करता है?", "highlight": ["UPI"]}),
-    "card_info": ("information_card", {
-        "tone": "cyan", "title": "UPI क्या है?", "value": "तुरंत पेमेंट",
-        "text": "मोबाइल ऐप से एक बैंक खाते से दूसरे बैंक खाते में पैसे भेजने का तरीका।"}),
-    "card_danger": ("information_card", {
-        "tone": "danger", "title": "सावधान", "value": "अनजान लिंक? रुकें!",
-        "text": "किसी अनजान व्यक्ति के कहने पर अपना यूपीआई पिन न डालें।"}),
-    "card_long_text": ("information_card", {
-        "tone": "warning", "title": "लंबा टेक्स्ट टेस्ट",
-        "value": "यह एक काफी लंबा वाक्य है जो कार्ड में फिट होना चाहिए",
-        "text": "यह जांचने के लिए है कि बहुत लंबा विवरण भी कार्ड के अंदर बिना कटे और बिना एक-दूसरे पर चढ़े दिखता है या नहीं। "
-                "अगर जरूरत हो तो अक्षर अपने आप थोड़े छोटे हो जाने चाहिए।"}),
+            "flow": ("flow_diagram", {
+        "title": "नमूना प्रवाह", "highlight": 3, "nodes": [
+            {"label": "अनजान व्यक्ति", "text": "नकली अनुरोध भेजता है", "icon": "person", "tone": "danger"},
+            {"label": "भुगतान अनुरोध", "text": "आपके फोन पर आता है", "icon": "message", "tone": "warning"},
+            {"label": "आप", "text": "पिन डालने से पहले रुकें", "icon": "phone", "tone": "cyan"},
+            {"label": "पैसे जाते हैं", "text": "भुगतान पूरा हो जाता है", "icon": "rupee", "tone": "danger"}]}),
+    "process": ("process_diagram", {
+        "title": "नमूना प्रक्रिया", "nodes": [
+            {"label": "आपका फोन", "icon": "phone", "caption": "आप ऐप में रकम और यूपीआई आईडी डालते हैं।"},
+            {"label": "यूपीआई सिस्टम", "icon": "link", "caption": "अनुरोध सिस्टम के जरिए आगे जाता है।"},
+            {"label": "आपका बैंक", "icon": "bank", "caption": "पिन से मंजूरी के बाद बैंक रकम की जांच करता है।"},
+            {"label": "सामने वाले का बैंक", "icon": "bank", "tone": "teal", "caption": "रकम सामने वाले के खाते तक पहुंचती है।"}]}),
+    "timeline": ("timeline", {
+        "title": "नमूना समयरेखा", "highlight": 2, "items": [
+            {"label": "रुकें", "text": "जल्दबाजी में कुछ न करें।"},
+            {"label": "जांचें", "text": "आधिकारिक ऐप खोलकर खुद देखें।", "tone": "teal"},
+            {"label": "पिन छिपाएं", "text": "पिन किसी को न बताएं।", "tone": "warning"},
+            {"label": "रिपोर्ट करें", "text": "संदेह हो तो आधिकारिक माध्यम चुनें।", "tone": "success"}]}),
+    "phone_request": ("phone_mockup", {
+        "screen": "payment_request", "title": "नमूना भुगतान अनुरोध", "sender": "नमूना संपर्क",
+        "sender_note": "डिज़ाइन टेस्ट", "amount": 1000, "note": "यह केवल एक टेस्ट है", "highlight": "pay",
+        "callout": {"text": "यह केवल डिज़ाइन टेस्ट की स्क्रीन है।", "tone": "danger"}}),
+    "phone_pin": ("phone_mockup", {
+        "screen": "pin_entry", "prompt": "नमूना स्क्रीन: पिन डालें", "digits": 4, "highlight": "dots",
+        "callout": {"text": "यह केवल डिज़ाइन टेस्ट है।", "tone": "warning"}}),
+    "phone_message": ("phone_mockup", {
+        "screen": "message", "contact": "नमूना संपर्क", "subtitle": "आज",
+        "messages": ["यह पहला नमूना संदेश है।", "यह दूसरा नमूना संदेश है।"],
+        "link": "link.example/xyz", "highlight": "link",
+        "callout": {"text": "यह केवल डिज़ाइन टेस्ट है।", "tone": "danger"}}),
+    "phone_result": ("phone_mockup", {
+        "screen": "result", "amount": 1000, "caption": "यह केवल डिज़ाइन टेस्ट है।",
+        "detail_label": "प्राप्तकर्ता", "detail_value": "नमूना संपर्क", "tone": "danger", "icon": "warning",
+        "callout": {"text": "डिज़ाइन टेस्ट का नतीजा।", "tone": "warning"}}),
 }
-TIMES = [0.0, 0.2, 0.4, 0.7, 1.2, 3.0]
-DURATION = 4.0
+TIMES = [0.0, 0.8, 1.8, 3.0, 4.2, 6.0]
+DURATION = 7.0
 THUMB_WIDTH = 270
 
 
